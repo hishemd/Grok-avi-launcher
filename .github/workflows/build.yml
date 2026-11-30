@@ -46,6 +46,12 @@ jobs:
         with:
           gradle-version: "8.9"
 
+      - name: Fix Compose Modifier import
+        run: |
+          sed -i 's/import androidx.compose.ui.Modifier.Modifier/import androidx.compose.ui.Modifier/' \
+            AviationLauncher/app/src/main/java/com/hishemd/avi1launcher/ui/DeckScreen.kt \
+            AviationLauncher/app/src/main/java/com/hishemd/avi1launcher/ui/PfdCanvas.kt
+
       - name: Assemble debug APK
         working-directory: AviationLauncher
         run: gradle assembleDebug --no-daemon --stacktrace

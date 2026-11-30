@@ -1,0 +1,48 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unpack source zip if present
+        run: |
+          if [ -f grok-workspace-1.zip ]; then
+            unzip -q -o grok-workspace-1.zip
+          fi
+          if [ ! -f AviationLauncher/settings.gradle.kts ] && [ -f artifacts/AviationLauncher/settings.gradle.kts ]; then
+            mv artifacts/AviationLauncher AviationLauncher
+          fi
+          test -f AviationLauncher/settings.gradle.kts
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Assemble debug APK
+        working-directory: AviationLauncher
+        run: gradle assembleDebug --no-daemon --stacktrace
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FlightDeck-apk
+          path: AviationLauncher/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
